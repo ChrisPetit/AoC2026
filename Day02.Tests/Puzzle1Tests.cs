@@ -2,14 +2,16 @@ namespace Day02.Tests;
 
 public class Puzzle1Tests
 {
-    [Fact(Skip = "Add the example from the Day 2 puzzle text")]
-    public void SolveTest()
+    [Theory]
+    [InlineData("obbvb", 16)]
+    [InlineData("roygbv", 11)]
+    [InlineData("vbgyor", 30)]
+    [InlineData("vvvvvv", 35)]
+    public void SolveTest(string program, long expected)
     {
-        var input = new string[]
-        {
-        };
+        var input = new[] { program };
 
         var result = Puzzle01.Solve(input);
-        Assert.Equal(0, result);
+        Assert.Equal(expected, result);
     }
 }
