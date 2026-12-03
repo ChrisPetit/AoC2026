@@ -22,20 +22,15 @@ public static class Puzzle02
 
         var isTree = trees.ToHashSet();
 
-        long found = 0;
-        foreach (var a in trees)
-        foreach (var b in trees)
-        {
-            if (a == b) continue;
-
-            var dx = b.X - a.X;
-            var dy = b.Y - a.Y;
-            var c = (b.X - dy, b.Y + dx);
-            var d = (a.X - dy, a.Y + dx);
-
-            if (isTree.Contains(c) && isTree.Contains(d))
-                found++;
-        }
+        var found = (from a in trees
+            from b in trees
+            where a != b
+            let dx = b.X - a.X
+            let dy = b.Y - a.Y
+            let c = (b.X - dy, b.Y + dx)
+            let d = (a.X - dy, a.Y + dx)
+            where isTree.Contains(c) && isTree.Contains(d)
+            select c).LongCount();
 
         return found / 4;
     }
