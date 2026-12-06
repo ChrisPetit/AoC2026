@@ -43,7 +43,7 @@ public sealed class Day02Visualization : IVisualization
                 total += m.Steps;
                 used[m.Steps]++;
                 show(Frame(m, i, moves.Count, total, used));
-                Pace.Wait(i < 8 ? 900 : i < 30 ? 150 : 20);
+                Pace.Wait(i < 10 ? 2000 : i < 30 ? 700 : 200);
             }
         });
 

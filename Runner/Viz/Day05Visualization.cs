@@ -43,7 +43,7 @@ public sealed partial class Day05Visualization : IVisualization
         {
             for (var press = 1; press <= 3; press++)
             {
-                Pace.Wait(900);
+                Pace.Wait(2000);
                 var next = new List<BigInteger>();
                 var tried = 0;
                 foreach (var value in frontier)
@@ -103,7 +103,7 @@ public sealed partial class Day05Visualization : IVisualization
             for (var d = 0; d <= maxDepth; d++)
             {
                 show(Frame(depth, d, maxDepth, scale));
-                Pace.Wait(d < 6 ? 700 : 250);
+                Pace.Wait(d < 6 ? 1500 : 800);
             }
         });
 

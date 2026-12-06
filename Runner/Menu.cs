@@ -120,7 +120,10 @@ public static class Menu
             return;
         }
 
-        AnsiConsole.Clear();
+        if (!Pace.Interactive)
+            AnsiConsole.MarkupLine("[grey]Output or input is redirected, so frames are printed one after another without pauses. Run in a terminal to animate.[/]");
+        else
+            AnsiConsole.Clear();
         AnsiConsole.Write(new Rule($"[yellow]Day {day.Number:00} · part {part}[/] [grey]· {Markup.Escape(viz.Describe(part))}[/]").LeftJustified());
         Pace.Reset();
         try

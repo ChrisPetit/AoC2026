@@ -10,14 +10,14 @@ using Spectre.Console;
 //   dotnet run --project Runner -- 6 2 --viz      visualise day 6 part 2
 //   add --example to use DayXX/example instead of DayXX/input
 
-//   --speed <very-slow|slow|normal|fast|very-fast|1-5> sets the animation speed (default normal)
+//   --speed <step|very-slow|slow|normal|fast|very-fast|0-5> sets the animation speed (default normal)
 
 var speedAt = Array.IndexOf(args, "--speed");
 if (speedAt >= 0)
 {
     if (speedAt + 1 >= args.Length || !Pace.TrySet(args[speedAt + 1]))
     {
-        AnsiConsole.MarkupLine($"[red]--speed takes one of: {string.Join(", ", Pace.Names)}, or 1–5.[/]");
+        AnsiConsole.MarkupLine($"[red]--speed takes one of: {string.Join(", ", Pace.Names)}, or 0–5.[/]");
         return 1;
     }
 

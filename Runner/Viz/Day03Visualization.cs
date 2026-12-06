@@ -57,7 +57,7 @@ public sealed class Day03Visualization : IVisualization
                     var sq = squares[i];
                     show(new Rows(Map(grid, null, 1, sq),
                         new Markup($"\nSquare {i + 1} of {squares.Count}: corners {string.Join(" ", sq.Corners.Select(c => $"({c.X},{c.Y})"))}, edge {sq.Edge.Across} across, {sq.Edge.Down} down")));
-                    Pace.Wait(squares.Count <= 10 ? 1200 : 350);
+                    Pace.Wait(squares.Count <= 10 ? 2500 : 1000);
                 }
             });
         }

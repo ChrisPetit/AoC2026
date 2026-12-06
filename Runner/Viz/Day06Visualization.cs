@@ -58,10 +58,10 @@ public sealed class Day06Visualization : IVisualization
         {
             for (var step = 0; step < rings.Count; step++)
             {
-                Pace.Wait(600);
+                Pace.Wait(1200);
                 foreach (var id in rings[step]) state[id] = "red";
                 show(Frame($"Step {step + 1}: [red]{rings[step].Count} lights[/] have fewer than 4 wires left → outer ring"));
-                Pace.Wait(700);
+                Pace.Wait(1500);
                 foreach (var id in rings[step])
                 {
                     state[id] = "grey19";

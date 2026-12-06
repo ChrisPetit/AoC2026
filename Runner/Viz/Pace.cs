@@ -11,16 +11,17 @@ namespace Runner.Viz;
 /// </summary>
 public static class Pace
 {
+    // Step by step never advances on its own (infinite factor): each frame waits for → or n.
     private static readonly (string Name, double Factor)[] Levels =
     [
-        ("very slow", 4), ("slow", 2), ("normal", 1), ("fast", 0.5), ("very fast", 0.25)
+        ("step by step", double.PositiveInfinity), ("very slow", 4), ("slow", 2), ("normal", 1), ("fast", 0.5), ("very fast", 0.25)
     ];
 
-    private const int DefaultLevel = 2;
+    private const int DefaultLevel = 3;
     private static bool _skip, _paused;
     private static Action? _redraw;
 
-    /// <summary>Index into the speed levels: 0 = very slow … 4 = very fast.</summary>
+    /// <summary>Index into the speed levels: 0 = step by step, 1 = very slow … 5 = very fast.</summary>
     public static int Level { get; set; } = DefaultLevel;
 
     public static string Name => Levels[Level].Name;
@@ -29,12 +30,20 @@ public static class Pace
 
     public static bool Interactive => !Console.IsInputRedirected && !Console.IsOutputRedirected;
 
-    /// <summary>Parses "--speed slow" style values: a level name or 1 (very slow) to 5 (very fast).</summary>
+    private static bool Stepping => double.IsPositiveInfinity(Levels[Level].Factor);
+
+    /// <summary>Parses "--speed slow" style values: a level name, or 0 (step by step) to 5 (very fast).</summary>
     public static bool TrySet(string value)
     {
-        if (int.TryParse(value, out var n) && n is >= 1 and <= 5)
+        if (int.TryParse(value, out var n) && n >= 0 && n < Levels.Length)
         {
-            Level = n - 1;
+            Level = n;
+            return true;
+        }
+
+        if (value.StartsWith("step", StringComparison.OrdinalIgnoreCase))
+        {
+            Level = 0;
             return true;
         }
 
@@ -110,7 +119,7 @@ public static class Pace
             case ConsoleKey.Spacebar:
                 _paused = !_paused;
                 break;
-            case ConsoleKey.RightArrow or ConsoleKey.N when _paused:
+            case ConsoleKey.RightArrow or ConsoleKey.N when _paused || Stepping:
                 return true;
             case ConsoleKey.OemPlus or ConsoleKey.Add or ConsoleKey.UpArrow:
                 Level = Math.Min(Levels.Length - 1, Level + 1);
@@ -132,6 +141,8 @@ public static class Pace
     private static IRenderable Wrap(IRenderable frame) => new Rows(frame, new Markup("\n" + Status));
 
     private static string Status =>
-        $"[grey]speed[/] [bold]{Name}[/]{(_paused ? "  [black on yellow] paused [/]" : "")}" +
-        $"[grey]   + faster · − slower · space {(_paused ? "resume · → next frame" : "pause")} · esc skip[/]";
+        Stepping
+            ? "[grey]speed[/] [bold]step by step[/]  [black on yellow] → or n: next frame [/][grey]   + faster · esc skip[/]"
+            : $"[grey]speed[/] [bold]{Name}[/]{(_paused ? "  [black on yellow] paused [/]" : "")}" +
+              $"[grey]   + faster · − slower · space {(_paused ? "resume · → next frame" : "pause")} · esc skip[/]";
 }

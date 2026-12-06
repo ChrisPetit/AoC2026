@@ -49,7 +49,7 @@ dotnet run --project Runner
 | `dotnet run --project Runner -- 6 2` | day 6 part 2 |
 | `dotnet run --project Runner -- 6 2 --viz` | visualise day 6 part 2 |
 | `... --example` | use `DayXX/example` instead of `DayXX/input` |
-| `... --speed slow` | animation speed: `very-slow`, `slow`, `normal`, `fast`, `very-fast`, or `1`–`5` |
+| `... --speed slow` | animation speed: `step`, `very-slow`, `slow`, `normal`, `fast`, `very-fast`, or `0`–`5` |
 
 ### Visualisation controls
 
@@ -60,15 +60,19 @@ While an animation is running, a status line under it shows the current speed an
 | `+` or `↑` | faster |
 | `−` or `↓` | slower |
 | `Space` | pause / resume |
-| `→` or `n` | next frame (while paused) |
+| `→` or `n` | next frame (while paused, or in step-by-step mode) |
 | `Esc` or `Enter` | skip to the end |
 
-Speed changes take effect immediately, even in the middle of a pause between frames. The five speeds
-scale every pause: *very slow* waits 4× as long as *normal*, *very fast* a quarter as long. The speed
-lasts for the current Runner session; set it with the menu, `--speed`, or the keys above.
+Speed changes take effect immediately, even in the middle of a pause between frames. The speeds scale
+every pause: *very slow* waits 4× as long as *normal*, *very fast* a quarter as long. *Step by step*
+never moves on by itself: each frame waits for `→` or `n`. The speed lasts for the current Runner
+session; set it with the menu, `--speed`, or the keys above (`−` from *very slow* goes to step by step).
 
-To understand a puzzle, a good way is to start on the example with `--speed very-slow`, pause with
-`Space` and step through with `→`.
+To understand a puzzle, start on the example step by step:
+`dotnet run --project Runner -- 6 1 --viz --example --speed step`.
+
+Animations need an interactive terminal. If output is redirected (piped, or some IDE run consoles),
+the frames are printed one after another without pauses.
 
 ### What each visualisation shows
 
