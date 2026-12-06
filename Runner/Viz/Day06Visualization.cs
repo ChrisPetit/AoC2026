@@ -48,19 +48,19 @@ public sealed class Day06Visualization : IVisualization
         AnsiConsole.MarkupLine($"{graph.Count} lights = {side}×{side}. Inner lights have 4 wires; the outer ring has fewer (corners 2, edges 3).");
         AnsiConsole.MarkupLine("Removing the outer ring leaves a smaller square with the same property, so repeat until one light is left.");
         AnsiConsole.MarkupLine("[grey]The grid is drawn in an arbitrary orientation here; part 2 fixes it.[/]");
-        AnsiConsole.MarkupLine(Pace.SkipHint + "\n");
+        AnsiConsole.WriteLine();
 
         var removed = new HashSet<long>();
         var state = new Dictionary<long, string>();
         IRenderable Frame(string caption) => new Rows(Draw(graph, layout, id => state.GetValueOrDefault(id, "aqua")), new Markup("\n" + caption));
 
-        AnsiConsole.Live(Frame($"{graph.Count} lights")).Start(ctx =>
+        Pace.Animate(Frame($"{graph.Count} lights"), show =>
         {
             for (var step = 0; step < rings.Count; step++)
             {
                 Pace.Wait(600);
                 foreach (var id in rings[step]) state[id] = "red";
-                ctx.UpdateTarget(Frame($"Step {step + 1}: [red]{rings[step].Count} lights[/] have fewer than 4 wires left → outer ring"));
+                show(Frame($"Step {step + 1}: [red]{rings[step].Count} lights[/] have fewer than 4 wires left → outer ring"));
                 Pace.Wait(700);
                 foreach (var id in rings[step])
                 {
@@ -68,13 +68,13 @@ public sealed class Day06Visualization : IVisualization
                     removed.Add(id);
                 }
 
-                ctx.UpdateTarget(Frame($"Step {step + 1}: removed, {graph.Count - removed.Count} lights left"));
+                show(Frame($"Step {step + 1}: removed, {graph.Count - removed.Count} lights left"));
             }
 
             if (middle is { } m)
             {
                 state[m] = "black on yellow";
-                ctx.UpdateTarget(Frame($"Middle light: [bold black on yellow] {m} [/]"));
+                show(Frame($"Middle light: [bold black on yellow] {m} [/]"));
             }
         });
 

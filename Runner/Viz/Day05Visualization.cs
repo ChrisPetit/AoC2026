@@ -39,9 +39,8 @@ public sealed partial class Day05Visualization : IVisualization
 
         AnsiConsole.MarkupLine("Each round presses every button on every value that was new in the round before.");
         AnsiConsole.MarkupLine("[grey]Repeats are presses that land on a value already found; they add nothing to the sum.[/]\n");
-        AnsiConsole.Live(table).Start(ctx =>
+        Pace.Animate(table, show =>
         {
-            ctx.Refresh();
             for (var press = 1; press <= 3; press++)
             {
                 Pace.Wait(900);
@@ -57,7 +56,7 @@ public sealed partial class Day05Visualization : IVisualization
 
                 table.AddRow($"{press}", $"{tried}", $"{next.Count}", $"[grey]{tried - next.Count}[/]", Sample(next, path));
                 frontier = next;
-                ctx.Refresh();
+                show(table);
             }
         });
 
@@ -97,13 +96,13 @@ public sealed partial class Day05Visualization : IVisualization
 
         AnsiConsole.MarkupLine("Breadth-first search: every button on every value, ignoring presses that would go past 9999.");
         AnsiConsole.MarkupLine($"[grey]Map: row = value / 100, column = value % 100{(scale == 2 ? "; each dot is a 2×2 block of values (dimmer = fewer of them reachable)" : "")}.[/]");
-        AnsiConsole.MarkupLine(Pace.SkipHint + "\n");
+        AnsiConsole.WriteLine();
 
-        AnsiConsole.Live(Frame(depth, 0, maxDepth, scale)).Start(ctx =>
+        Pace.Animate(Frame(depth, 0, maxDepth, scale), show =>
         {
             for (var d = 0; d <= maxDepth; d++)
             {
-                ctx.UpdateTarget(Frame(depth, d, maxDepth, scale));
+                show(Frame(depth, d, maxDepth, scale));
                 Pace.Wait(d < 6 ? 700 : 250);
             }
         });

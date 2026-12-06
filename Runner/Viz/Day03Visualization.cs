@@ -48,14 +48,14 @@ public sealed class Day03Visualization : IVisualization
         var fits = grid.Length + 8 <= AnsiConsole.Profile.Height;
         if (fits && squares.Count > 0)
         {
-            AnsiConsole.MarkupLine(Pace.SkipHint + "\n");
+            AnsiConsole.WriteLine();
             var shown = Math.Min(squares.Count, 30);
-            AnsiConsole.Live(new Markup("")).Start(ctx =>
+            Pace.Animate(new Markup(""), show =>
             {
                 for (var i = 0; i < shown; i++)
                 {
                     var sq = squares[i];
-                    ctx.UpdateTarget(new Rows(Map(grid, null, 1, sq),
+                    show(new Rows(Map(grid, null, 1, sq),
                         new Markup($"\nSquare {i + 1} of {squares.Count}: corners {string.Join(" ", sq.Corners.Select(c => $"({c.X},{c.Y})"))}, edge {sq.Edge.Across} across, {sq.Edge.Down} down")));
                     Pace.Wait(squares.Count <= 10 ? 1200 : 350);
                 }

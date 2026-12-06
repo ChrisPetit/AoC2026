@@ -31,18 +31,18 @@ public sealed class Day02Visualization : IVisualization
         AnsiConsole.MarkupLine(part == 1
             ? "Each instruction moves to the next waypoint of that colour: 1 to 6 steps (6 when it's the colour you're on)."
             : "Instructions may run in any order. Greedy: take the remaining colour that is furthest ahead (own colour = 6).");
-        AnsiConsole.MarkupLine(Pace.SkipHint + "\n");
+        AnsiConsole.WriteLine();
 
         long total = 0;
         var used = new int[7];
-        AnsiConsole.Live(new Markup("")).Start(ctx =>
+        Pace.Animate(new Markup(""), show =>
         {
             for (var i = 0; i < moves.Count; i++)
             {
                 var m = moves[i];
                 total += m.Steps;
                 used[m.Steps]++;
-                ctx.UpdateTarget(Frame(m, i, moves.Count, total, used));
+                show(Frame(m, i, moves.Count, total, used));
                 Pace.Wait(i < 8 ? 900 : i < 30 ? 150 : 20);
             }
         });

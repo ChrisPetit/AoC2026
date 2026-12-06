@@ -27,6 +27,7 @@ public static class Menu
             choices.Add(new Choice(
                 $"[blue]Switch to {(kind == InputKind.Real ? "puzzle examples" : "your puzzle input")}[/]",
                 () => { kind = k == InputKind.Real ? InputKind.Example : InputKind.Real; return true; }));
+            choices.Add(new Choice($"[blue]Animation speed: {Pace.Name}[/]", () => { ChooseSpeed(); return true; }));
             choices.Add(new Choice("[grey]Quit[/]", () => false));
 
             var pick = AnsiConsole.Prompt(new SelectionPrompt<Choice>()
@@ -70,6 +71,7 @@ public static class Menu
             var current = kind;
             choices.Add(new Choice($"[blue]Switch to {(kind == InputKind.Real ? "puzzle example" : "your puzzle input")}[/]",
                 () => { current = current == InputKind.Real ? InputKind.Example : InputKind.Real; return true; }));
+            choices.Add(new Choice($"[blue]Animation speed: {Pace.Name}[/]", () => { ChooseSpeed(); return true; }));
             choices.Add(new Choice("[grey]Back[/]", () => false));
 
             var pick = AnsiConsole.Prompt(new SelectionPrompt<Choice>().PageSize(20).UseConverter(c => c.Label).AddChoices(choices));
@@ -129,6 +131,15 @@ public static class Menu
         {
             AnsiConsole.WriteException(e, ExceptionFormats.ShortenEverything);
         }
+    }
+
+    private static void ChooseSpeed()
+    {
+        var names = Pace.Names;
+        var pick = AnsiConsole.Prompt(new SelectionPrompt<string>()
+            .Title($"Animation speed [grey](now {Pace.Name}; also + / − while an animation runs)[/]")
+            .AddChoices(names));
+        Pace.Level = names.ToList().IndexOf(pick);
     }
 
     private static void Pause()

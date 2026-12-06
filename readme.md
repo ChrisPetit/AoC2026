@@ -33,4 +33,6 @@ dotnet run --project Runner -- 6 1 --viz --example   # on the puzzle example (Da
 New days show up automatically: `Runner.csproj` references every `DayXX` project by wildcard, and a
 part is listed once its `Solve` is no longer a stub (`throw new NotImplementedException()`).
 Visualisations live in `Runner/Viz/DayXXVisualization.cs` (implement `IVisualization`; found by reflection).
-In a visualisation, any key skips the animation.
+Animation speed: pick it in the menu ("Animation speed"), pass `--speed very-slow|slow|normal|fast|very-fast`
+(or 1–5), or change it while an animation runs: `+` / `−` speed, `space` pause, `→` / `n` next frame
+while paused, `Esc` skip to the end.
