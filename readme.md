@@ -17,3 +17,20 @@ Place your puzzle input as `DayXX/input` (it is git-ignored), then:
 dotnet run --project Day01
 dotnet test
 ```
+
+## Runner
+
+`Runner` is a menu for every solved puzzle, with terminal visualisations:
+
+```sh
+dotnet run --project Runner                    # interactive menu
+dotnet run --project Runner -- all             # every solved part, with timings
+dotnet run --project Runner -- 6 2             # day 6 part 2
+dotnet run --project Runner -- 6 2 --viz       # visualise it
+dotnet run --project Runner -- 6 1 --viz --example   # on the puzzle example (DayXX/example)
+```
+
+New days show up automatically: `Runner.csproj` references every `DayXX` project by wildcard, and a
+part is listed once its `Solve` is no longer a stub (`throw new NotImplementedException()`).
+Visualisations live in `Runner/Viz/DayXXVisualization.cs` (implement `IVisualization`; found by reflection).
+In a visualisation, any key skips the animation.
