@@ -22,15 +22,25 @@ public static partial class Puzzle01
         return $"{shovel.X},{shovel.Y}";
     }
 
-    public static Dictionary<string, (long X, long Y)> Locate(string[] input)
+    /// <summary>A location and the rule that placed it; <see cref="Pass"/> counts from 1.</summary>
+    public sealed record Placement(string Name, long X, long Y, string Instruction, string[] Inputs, int Pass);
+
+    public static Dictionary<string, (long X, long Y)> Locate(string[] input) =>
+        Trace(input).ToDictionary(p => p.Name, p => (p.X, p.Y));
+
+    /// <summary>Every location that can be placed, in the order the forward passes place it.</summary>
+    public static List<Placement> Trace(string[] input)
     {
         var rules = ParseAll(input);
         var known = new Dictionary<string, (long X, long Y)>();
+        var placements = new List<Placement>();
 
+        var pass = 0;
         bool progress;
         do
         {
             progress = false;
+            pass++;
             foreach (var rule in rules)
             {
                 if (Apply(rule, known) is not { } position) continue;
@@ -44,12 +54,20 @@ public static partial class Puzzle01
                 }
 
                 known[rule.Name] = position;
+                placements.Add(new Placement(rule.Name, position.X, position.Y, rule.Text, Inputs(rule), pass));
                 progress = true;
             }
         } while (progress);
 
-        return known;
+        return placements;
     }
+
+    private static string[] Inputs(Rule rule) => rule switch
+    {
+        Offset o => [o.From],
+        Between b => [b.First, b.Second],
+        _ => []
+    };
 
     /// <summary>The position a rule gives, or null while a location it refers to is still unknown.</summary>
     private static (long X, long Y)? Apply(Rule rule, Dictionary<string, (long X, long Y)> known) => rule switch
@@ -69,16 +87,21 @@ public static partial class Puzzle01
     private static Rule Parse(string line)
     {
         if (AtPattern().Match(line) is { Success: true } at)
-            return new At(at.Groups[1].Value, long.Parse(at.Groups[2].Value), long.Parse(at.Groups[3].Value));
+            return new At(at.Groups[1].Value, long.Parse(at.Groups[2].Value), long.Parse(at.Groups[3].Value)) { Text = line };
         if (OffsetPattern().Match(line) is { Success: true } o)
-            return new Offset(o.Groups[1].Value, long.Parse(o.Groups[2].Value), long.Parse(o.Groups[3].Value), o.Groups[4].Value);
+            return new Offset(o.Groups[1].Value, long.Parse(o.Groups[2].Value), long.Parse(o.Groups[3].Value), o.Groups[4].Value) { Text = line };
         if (BetweenPattern().Match(line) is { Success: true } b)
-            return new Between(b.Groups[1].Value, b.Groups[2].Value, b.Groups[3].Value);
+            return new Between(b.Groups[1].Value, b.Groups[2].Value, b.Groups[3].Value) { Text = line };
 
         throw new FormatException($"Unrecognised instruction: {line}");
     }
 
-    internal abstract record Rule(string Name);
+    internal abstract record Rule(string Name)
+    {
+        /// <summary>The instruction as written in the input.</summary>
+        public string Text { get; init; } = "";
+    }
+
     internal sealed record At(string Name, long X, long Y) : Rule(Name);
     internal sealed record Offset(string Name, long Dx, long Dy, string From) : Rule(Name);
     internal sealed record Between(string Name, string First, string Second) : Rule(Name);

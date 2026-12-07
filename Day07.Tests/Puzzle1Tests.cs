@@ -53,4 +53,19 @@ public class Puzzle1Tests
 
         Assert.Equal("9,21", Puzzle01.Solve(input));
     }
+
+    // Trace records which rule placed each location and in which pass, for the visualisation.
+    [Fact]
+    public void TraceRecordsRuleAndPassTest()
+    {
+        var trace = Puzzle01.Trace(Example);
+
+        Assert.Equal(["A", "B", "E", "F", "D", "C", "SHOVEL"], trace.Select(p => p.Name));
+
+        var d = trace.Single(p => p.Name == "D");
+        Assert.Equal("D is between E and B", d.Instruction);
+        Assert.Equal(["E", "B"], d.Inputs);
+        Assert.Equal(1, d.Pass);
+        Assert.Equal(2, trace.Single(p => p.Name == "SHOVEL").Pass);
+    }
 }

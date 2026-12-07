@@ -86,4 +86,25 @@ public class Puzzle2Tests
         foreach (var (name, position) in Puzzle01.Locate(Puzzle1Tests.Example))
             Assert.Equal(position, located[name]);
     }
+
+    // Steps reports what each rule pins down: here L only becomes known once the second BH rule arrives.
+    [Fact]
+    public void StepsReportWhenEachLocationIsPinnedTest()
+    {
+        string[] input =
+        [
+            "BH is -17,+197 from L",
+            "T is at 1034,606",
+            "BH is -17,+197 from T",
+            "X is +1,+1 from L"
+        ];
+
+        var steps = Puzzle02.Steps(input).ToList();
+
+        Assert.Equal([1, 2, 3, 4], steps.Select(s => s.RuleNumber));
+        Assert.Empty(steps[0].Pinned);
+        Assert.Equal(["T"], steps[1].Pinned.Select(p => p.Name));
+        Assert.Equal(["BH", "L"], steps[2].Pinned.Select(p => p.Name).Order());
+        Assert.Equal(new Puzzle02.Pin("X", 1035, 607, 1), steps[3].Pinned.Single());
+    }
 }

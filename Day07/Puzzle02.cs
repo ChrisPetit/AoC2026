@@ -28,17 +28,34 @@ public static class Puzzle02
         return $"{x.X},{x.Y}";
     }
 
+    /// <summary>A location pinned to (<see cref="X"/>, <see cref="Y"/>) / <see cref="Denominator"/>.</summary>
+    public sealed record Pin(string Name, long X, long Y, long Denominator)
+    {
+        public bool IsWhole => X % Denominator == 0 && Y % Denominator == 0;
+    }
+
+    /// <summary>What adding one rule to the system pinned down (often nothing).</summary>
+    public sealed record Step(int RuleNumber, string Instruction, List<Pin> Pinned);
+
     /// <summary>
     /// Every location the instructions pin down to a single whole-number point. A few locations are pinned
     /// to a half-coordinate (e.g. one end of a "between" whose midpoint is fixed); those are left out.
     /// </summary>
-    public static Dictionary<string, (long X, long Y)> Locate(string[] input)
+    public static Dictionary<string, (long X, long Y)> Locate(string[] input) =>
+        Steps(input).SelectMany(s => s.Pinned).Where(p => p.IsWhole)
+            .ToDictionary(p => p.Name, p => (p.X / p.Denominator, p.Y / p.Denominator));
+
+    /// <summary>Adds the rules to the system one at a time, reporting the locations each one pins down.</summary>
+    public static IEnumerable<Step> Steps(string[] input)
     {
         // Each pivot row is kept fully reduced: no other row mentions its pivot location.
         var pivots = new Dictionary<string, Equation>();
+        var number = 0;
 
         foreach (var rule in ParseAll(input))
         {
+            number++;
+            var pinned = new List<Pin>();
             var equation = ToEquation(rule);
             foreach (var (pivot, row) in pivots)
                 if (equation.Terms.ContainsKey(pivot))
@@ -47,30 +64,27 @@ public static class Puzzle02
             if (equation.Terms.Count == 0)
             {
                 if (equation.X != 0 || equation.Y != 0)
-                    throw new InvalidOperationException($"\"{rule}\" contradicts the rules before it.");
-                continue; // already implied by earlier rules
+                    throw new InvalidOperationException($"\"{rule.Text}\" contradicts the rules before it.");
+                yield return new Step(number, rule.Text, pinned); // already implied by earlier rules
+                continue;
             }
 
+            // A row that already pins its location has no other terms, so it never changes here.
             var newPivot = equation.Terms.Keys.First();
             foreach (var pivot in pivots.Keys.ToList())
-                if (pivots[pivot].Terms.ContainsKey(newPivot))
-                    pivots[pivot] = pivots[pivot].Eliminate(newPivot, equation);
+            {
+                if (!pivots[pivot].Terms.ContainsKey(newPivot)) continue;
+                pivots[pivot] = pivots[pivot].Eliminate(newPivot, equation);
+                if (pivots[pivot].Terms.Count == 1) pinned.Add(PinOf(pivot, pivots[pivot]));
+            }
 
             pivots[newPivot] = equation;
+            if (equation.Terms.Count == 1) pinned.Add(PinOf(newPivot, equation));
+            yield return new Step(number, rule.Text, pinned);
         }
-
-        var located = new Dictionary<string, (long X, long Y)>();
-        foreach (var (name, row) in pivots)
-        {
-            if (row.Terms.Count != 1) continue;
-
-            var a = row.Terms[name];
-            if (row.X % a == 0 && row.Y % a == 0)
-                located[name] = (row.X / a, row.Y / a);
-        }
-
-        return located;
     }
+
+    private static Pin PinOf(string name, Equation row) => new(name, row.X, row.Y, row.Terms[name]);
 
     private static Equation ToEquation(Rule rule) => rule switch
     {
