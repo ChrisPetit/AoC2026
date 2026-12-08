@@ -30,4 +30,16 @@ public class Puzzle1Tests
 
         Assert.Equal(text.ToString(150_000, 20), Puzzle01.Password("abcde", 150_001, 20));
     }
+
+    // Position 60 is the last letter step 10 appended: a copy of position 10, which step 3 copied
+    // from position 4 — seed letter 'd'.
+    [Fact]
+    public void ChainFollowsCopiesBackToSeedTest()
+    {
+        Assert.Equal(
+            [new Puzzle01.Hop(60, 10, 10), new Puzzle01.Hop(10, 3, 4)],
+            Puzzle01.Chain("abcde", 60));
+        Assert.Equal('d', AfterStep11[59]);
+        Assert.Empty(Puzzle01.Chain("abcde", 5));
+    }
 }

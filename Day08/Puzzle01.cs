@@ -19,13 +19,23 @@ public static partial class Puzzle01
         return password.ToString();
     }
 
-    // Letter at a 1-based position in the fully extended string, without building it.
+    // One copy-back: the letter at Position was appended by Step as a copy of Source.
+    public sealed record Hop(long Position, long Step, long Source);
+
+    public static char LetterAt(string seed, long position)
+    {
+        var hops = Chain(seed, position);
+        return seed[(int)((hops.Count == 0 ? position : hops[^1].Source) - 1)];
+    }
+
+    // Follows a 1-based position in the fully extended string back to the seed, without building it.
     // Step N appends positions L0+T(N-1)+1 .. L0+T(N) (T = triangular number), and the
     // i-th of those (0-based) is a copy of position 2N-1-i. That source lies much earlier,
     // so following copies back always lands in the seed.
-    public static char LetterAt(string seed, long position)
+    public static List<Hop> Chain(string seed, long position)
     {
         long seedLength = seed.Length;
+        var hops = new List<Hop>();
         while (position > seedLength)
         {
             var step = StepAppending(position - seedLength);
@@ -33,9 +43,10 @@ public static partial class Puzzle01
             var source = 2 * step - 1 - offset;
             if (source >= position)
                 throw new InvalidOperationException($"Seed '{seed}' is too short: step {step} copies letters that don't exist yet.");
+            hops.Add(new Hop(position, step, source));
             position = source;
         }
-        return seed[(int)(position - 1)];
+        return hops;
     }
 
     // Smallest N with T(N) >= appended.
@@ -49,7 +60,7 @@ public static partial class Puzzle01
 
     private static long Triangular(long n) => n * (n + 1) / 2;
 
-    internal static (string Seed, long Start, long Length) Parse(string[] input)
+    public static (string Seed, long Start, long Length) Parse(string[] input)
     {
         string? seed = null;
         long? start = null, length = null;
