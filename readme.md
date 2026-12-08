@@ -85,6 +85,7 @@ the frames are printed one after another without pauses.
 | 05 | values found press by press: repeats, and one button sequence for each new value | a 100×100 map of 0–9999 filling in by fewest presses; the hardest value to reach |
 | 06 | the outer ring of lights peeled off step by step until the middle is left | the grid as laid out next to the oriented grid, with lights 1, 2, 3 and the target highlighted |
 | 07 | every location the forward passes can place, then SHOVEL's own chain of rules followed step by step like the puzzle's walkthrough | rules added to the linear system one at a time; locations light up as they get pinned down (teal: part 1 reaches them too, violet: only by combining rules) until X |
+| 08 | the string growing step by step like the puzzle's diagram: the letters each step copies and where they land reversed, until the password fits | each password letter followed back copy by copy (each hop roughly a square root) until it lands in the seed |
 
 ### Adding a new day
 
